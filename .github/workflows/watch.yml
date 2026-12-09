@@ -1,4 +1,4 @@
-name: Watch Arsenal tickets
+name: Watch Betis tickets
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -7,23 +7,23 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check button
+      - uses: actions/checkout@v4
+      - name: Restore alert state
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: alert-state-${{ github.run_id }}
+          restore-keys: alert-state-
+      - name: Check buttons
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           pip -q install beautifulsoup4
-          label=$(curl -sL -A "Mozilla/5.0" https://en.realbetisbalompie.es/tickets | python3 -c '
-          import sys
-          from bs4 import BeautifulSoup
-          s = BeautifulSoup(sys.stdin.read(), "html.parser")
-          row = s.find(id="match_208764")
-          b = row.select_one(".btn-wrapper a") if row else None
-          print(b.get_text(strip=True).lower() if b else "MISSING")
-          ')
-          echo "Button: $label"
-          if [ "$label" != "notify me" ]; then
-            curl -H "Priority: urgent" -H "Tags: rotating_light,soccer" \
-              -H "Title: ARSENAL TICKETS - GO NOW" \
-              -H "Click: https://en.realbetisbalompie.es/tickets" \
-              -d "Real Betis v Arsenal (20 Jan): the ticket button changed from 'notify me' to '$label'. Tap to open the tickets page." "ntfy.sh/$NTFY_TOPIC"
-          fi
+          python3 check.py
+      - name: Save alert state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: alert-state-${{ github.run_id }}
