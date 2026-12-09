@@ -22,7 +22,8 @@ jobs:
           ')
           echo "Button: $label"
           if [ "$label" != "notify me" ]; then
-            curl -H "Priority: urgent" -H "Title: Arsenal tickets" \
+            curl -H "Priority: urgent" -H "Tags: rotating_light,soccer" \
+              -H "Title: ARSENAL TICKETS - GO NOW" \
               -H "Click: https://en.realbetisbalompie.es/tickets" \
-              -d "Button now says: $label" "ntfy.sh/$NTFY_TOPIC"
+              -d "Real Betis v Arsenal (20 Jan): the ticket button changed from 'notify me' to '$label'. Tap to open the tickets page." "ntfy.sh/$NTFY_TOPIC"
           fi
