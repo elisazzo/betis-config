@@ -1,0 +1,28 @@
+name: Watch Arsenal tickets
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check button
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          pip -q install beautifulsoup4
+          label=$(curl -sL -A "Mozilla/5.0" https://en.realbetisbalompie.es/tickets | python3 -c '
+          import sys
+          from bs4 import BeautifulSoup
+          s = BeautifulSoup(sys.stdin.read(), "html.parser")
+          row = s.find(id="match_208764")
+          b = row.select_one(".btn-wrapper a") if row else None
+          print(b.get_text(strip=True).lower() if b else "MISSING")
+          ')
+          echo "Button: $label"
+          if [ "$label" != "notify me" ]; then
+            curl -H "Priority: urgent" -H "Title: Arsenal tickets" \
+              -H "Click: https://en.realbetisbalompie.es/tickets" \
+              -d "Button now says: $label" "ntfy.sh/$NTFY_TOPIC"
+          fi
