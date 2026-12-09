@@ -4,6 +4,9 @@ jobs:
   t:
     runs-on: ubuntu-latest
     steps:
-      - env:
+      - name: Send
+        env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: curl -fsS -H "Priority: urgent" -H "Title: Arsenal tickets TEST" -d "This is a test alert" "ntfy.sh/$NTFY_TOPIC" >/dev/null && echo sent
+        run: |
+          curl -fsS -H "Priority: urgent" -H "Title: Arsenal tickets TEST" -d "This is a test alert" "ntfy.sh/$NTFY_TOPIC" >/dev/null
+          echo sent-ok
